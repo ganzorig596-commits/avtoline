@@ -304,6 +304,14 @@ if(document.getElementById("carIdInput")) document.getElementById("carIdInput").
         out.innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Хариу ирсэнгүй.";
       } catch (err) { out.innerText = "Алдаа: " + err.message; }
     }
+function callCar() {
+      const sim = localStorage.getItem("al_sim") || "95285286";
+      window.location.href = "tel:" + sim;
+    }
+    function smsCar() {
+      const sim = localStorage.getItem("al_sim") || "95285286";
+      window.location.href = "sms:" + sim + "?body=ASA";
+    }
   </script>
 </body>
 </html>
