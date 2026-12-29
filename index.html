@@ -265,14 +265,14 @@
       if (document.getElementById("sosNumber")) document.getElementById("sosNumber").value = localStorage.getItem("al_sos") || "";
     };
 
-    function sendCmd(cmd) {
-      if (client && client.connected) {
-        client.publish(TOPIC_CMD, cmd);
-        if (navigator.vibrate) navigator.vibrate(40);
-      } else {
-        alert("Сервертэй холбогдоогүй байна. Түр хүлээгээд дахин оролдоно уу!");
-      }
+   function sendCmd(cmd) {
+    if (client && client.connected) {
+      client.publish("autoline/car01/cmd", cmd);
+      if (navigator.vibrate) navigator.vibrate(40);
+    } else {
+      alert("Сервертэй холбогдоогүй байна. Түр хүлээгээд дахин оролдоно уу!");
     }
+  }
 
     function toggleEngine() {
       engineOn = !engineOn;
