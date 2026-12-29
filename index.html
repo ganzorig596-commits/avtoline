@@ -353,16 +353,22 @@
       }, () => alert("Утасны Location (GPS) асаана уу!"));
     }
 
-    function startNav() {
+   function startNav() {
       const dest = document.getElementById("destInput")?.value.trim();
-      const base = "https://google.com";
-      const url = dest ? base + encodeURIComponent(dest) : base + curLat + "," + curLon;
+      const pathDir = "/maps/dir/?api=1&destination=";
+      const pathQ = "/maps?q=";
+      const url = dest ? "https://www.google.com" + pathDir + encodeURIComponent(dest) : "https://www.google.com" + pathQ + curLat + "," + curLon;
       window.open(url, "_blank");
     }
-
-    function findNear(type) {
-      const base = "https://google.com";
- window.open(base + encodeURIComponent(type) + "/@" + curLat + "," + curLon + ",14z", "_blank");
+    function findNearby(type) {
+      const pathSearch = "/maps/search/";
+      window.open("https://www.google.com" + pathSearch + encodeURIComponent(type) + "/@" + curLat + "," + curLon + ",14z", "_blank");
+    }
+    function sendSosSms() {
+      const sos = localStorage.getItem("al_sos") || "";
+      const pathQ = "/maps?q=";
+      const text = "Яаралтай тусламж! Миний байршил: https://www.google.com" + pathQ + curLat + "," + curLon;
+      window.location.href = "sms:" + sos + "?body=" + encodeURIComponent(text);
     }
 
     function sendSosSms() {
