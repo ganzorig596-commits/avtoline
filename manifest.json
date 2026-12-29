@@ -1,0 +1,15 @@
+{
+  "name": "AUTO LINE • SMART PRO",
+  "short_name": "AUTO LINE",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#121215",
+  "theme_color": "#121215",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
