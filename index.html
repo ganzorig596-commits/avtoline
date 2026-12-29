@@ -8,9 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="logo.jpg">
- <script>
-  document.write('<scr' + 'ipt src="https://unpkg' + '.com/mqtt@4.3.7/dist/mqtt.min.js"></scr' + 'ipt>');
-</script>
+  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #121215; color: #fff; padding: 14px; max-width: 440px; margin: auto; }
@@ -37,24 +35,21 @@
     .pill-red { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #f87171; }
     .pill-blue { background: rgba(56,189,248,0.15); border-color: #38bdf8; color: #38bdf8; }
     .pill-green { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #4ade80; }
-    .pill-orange { background: rgba(249,115,22,0.18); border-color: #f97316; color: #fb923c; }
     .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
     .sub-val { font-size: 11px; color: #a1a1aa; margin-top: 2px; }
     .toggle { width: 42px; height: 22px; accent-color: #22c55e; cursor: pointer; }
     input[type=range] { width: 100%; accent-color: #22c55e; margin-top: 6px; }
-    input[type=text], input[type=password] { width: 100%; background: #27272f; border: 1px solid #3f3f46; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; }
+    input[type=text] { width: 100%; background: #27272f; border: 1px solid #3f3f46; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; }
     .map-box { background: #23272e; border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .ai-reply { background: #141418; border: 1px solid #2e2e38; border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.5; color: #e4e4e7; margin-top: 8px; white-space: pre-wrap; }
   </style>
 </head>
 <body>
-
   <div class="header">
     <div class="brand">
       <img src="logo.jpg" onerror="this.src='logo.png'" alt="AUTO LINE">
       <div>
         <h1>AUTO LINE • SMART PRO</h1>
-        <div class="status"><span class="dot" id="connDot"></span><span id="connText">ЦОГЦ СИСТЕМ БЭЛЭН</span></div>
+        <div class="status"><span class="dot" id="connDot"></span><span id="connText">ХОЛБОГДОЖ БАЙНА...</span></div>
       </div>
     </div>
     <svg width="64" height="36" viewBox="0 0 36 18" style="border-radius:4px; border:1px solid #2e2e38;"><rect width="36" height="18" fill="#DA2032"/><rect x="12" width="12" height="18" fill="#0066B3"/><circle cx="6" cy="9" r="2.2" fill="#FFD900"/><polygon points="6,3.5 4.8,5.8 7.2,5.8" fill="#FFD900"/></svg>
@@ -88,7 +83,7 @@
     <div class="card-title">ТОС МАСЛО БА ШИНГЭНИЙ ХЯНАЛТ</div>
     <div class="row" style="margin-bottom:8px;">
       <span style="font-size:12px; font-weight:700;" id="oilKmText">🛢️ ТОС СОЛИХ: 5,000 км үлдлээ</span>
-      <button class="pill-btn pill-blue" onclick="sendCmd('RESET_OIL')">🔄 ТОС ТЭГЛЭХ</button>
+      <button class="pill-btn pill-blue" onclick="resetOil()">🔄 ТОС ТЭГЛЭХ</button>
     </div>
     <div class="row" style="font-size:11px;">
       <span style="color:#4ade80;">✅ МОТОРЫН ТОС: ХЭВИЙН</span>
@@ -100,10 +95,11 @@
     <div class="card" style="margin:0;">
       <div class="card-title">CHECK ENGINE</div>
       <div style="font-size:12px; font-weight:700; color:#4ade80; margin-bottom:8px;" id="dtcText">✅ Алдаагүй (OK)</div>
-      <button class="pill-btn pill-red" style="width:100%;" onclick="sendCmd('CLEAR_DTC')">🗑️ АЛДАА УСТГАХ</button> <button class="pill-btn pill-blue" style="width:100%; margin-top:6px;" onclick="explainDtcWithAI()">🔍 AI ТАЙЛБАР</button>
-  </div>
-  <div class="card" style="margin:0;">
-       <div class="row" style="margin-bottom:10px;">
+      <button class="pill-btn pill-red" style="width:100%;" onclick="clearDtc()">🗑️ АЛДАА УСТГАХ</button>
+      <button class="pill-btn pill-blue" style="width:100%; margin-top:6px;" onclick="explainDtcWithAI()">🔍 AI ТАЙЛБАР</button>
+    </div>
+    <div class="card" style="margin:0;">
+      <div class="row" style="margin-bottom:10px;">
         <span style="font-size:11px;">❄️ ӨВЛИЙН (-20°C)</span>
         <input type="checkbox" class="toggle" onchange="sendCmd(this.checked ? 'AUTO_ON' : 'AUTO_OFF')">
       </div>
@@ -166,6 +162,8 @@
       <button class="pill-btn pill-red" style="flex:1;" onclick="sendSosSms()">🆘 БАЙРШИЛ SMS</button>
     </div>
   </div>
+
+  <div class="card" style="background:#1c1e24; border:1px solid #2e323d; border-radius:14px; padding:14px; margin-top:12px;">
 <div class="card" style="background:#1c1e24; border:1px solid #2e323d; border-radius:14px; padding:14px; margin-top:12px;">
     <div style="font-size:12px; font-weight:700; color:#8c92a4; margin-bottom:6px;">🤖 AUTO LINE AI ТУСЛАХ (ЗУРАГ + СЭЛБЭГ)</div>
     <div style="font-size:11px; color:#6b7280; margin-bottom:10px;">Сэлбэгийн зураг оруулах эсвэл гэмтлийн талаар асууна уу.</div>
@@ -187,8 +185,7 @@
     <label style="display:block; font-size:11px; color:#9ca3af; margin-bottom:4px;">3. Яаралтай тусламж (SOS) авах утасны дугаар:</label>
     <input type="tel" id="sosNumber" placeholder="Гэр бүлийн дугаар эсвэл 105" onchange="saveSettings()" style="width:100%; background:#121318; border:1px solid #2c303c; color:#fff; padding:10px; border-radius:8px; margin-bottom:10px;" />
 
-   <input type="hidden" id="geminiKey" value="AQ.Ab8RN6KfapDiH-uNPph6tT7NxJBh0S-ASkRR8jA44mIHB-T3uw" />
-  </div>
+    <input type="hidden" id="geminiKey" value="ТАНЫ_GEMINI_API_KEY" />
   </div>
 
   <script>
@@ -206,34 +203,41 @@
         location.reload();
       }
     }
+
+    function saveSettings() {
+      const sim = document.getElementById("simNumber")?.value.trim() || "";
+      const sos = document.getElementById("sosNumber")?.value.trim() || "";
+      localStorage.setItem("al_sim", sim);
+      localStorage.setItem("al_sos", sos);
+    }
+
     const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
     let engineOn = false;
     let vehicleVIN = "Уншиж байна...";
     let curLat = 47.9184;
     let curLon = 106.9177;
 
-    window.onload = () => {
-if(document.getElementById("carIdInput")) document.getElementById("carIdInput").value = CAR_ID;
-      if(document.getElementById("simNumber")) document.getElementById("simNumber").value = localStorage.getItem("al_sim") || "";
-      if(document.getElementById("sosNumber")) document.getElementById("sosNumber").value = localStorage.getItem("al_sos") || "";
-      
-    };
-
-    function saveSettings() {
-      localStorage.setItem("al_sim", document.getElementById("simNumber").value.trim());
-      localStorage.setItem("al_sos", document.getElementById("sosNumber").value.trim());
-      localStorage.setItem("al_gemini", document.getElementById("geminiKey").value.trim());
-    }
-
-   client.on("connect", () => {
-      const el = document.getElementById("connText");
-      if(el) { el.innerText = "ЦОГЦ СИСТЕМ ХОЛБОГДСОН"; el.style.color = "#00ff88"; }
+    client.on("connect", () => {
       client.subscribe(TOPIC_DATA);
+      const dot = document.getElementById("connDot");
+      const txt = document.getElementById("connText");
+      if (dot) dot.style.background = "#22c55e";
+      if (txt) {
+        txt.innerText = "ЦОГЦ СИСТЕМ ХОЛБОГДСОН (" + CAR_ID + ")";
+        txt.style.color = "#00ff88";
+      }
     });
+
     client.on("error", (err) => {
-      const el = document.getElementById("connText");
-      if(el) el.innerText = "СЕРВЕР АЛДАА: " + err.message;
-    
+      const txt = document.getElementById("connText");
+      if (txt) txt.innerText = "СЕРВЕР АЛДАА: " + err.message;
+    });
+
+    client.on("offline", () => {
+      const dot = document.getElementById("connDot");
+      const txt = document.getElementById("connText");
+      if (dot) dot.style.background = "#ef4444";
+      if (txt) txt.innerText = "ХОЛБОЛТ ТАСАРСАН...";
     });
 
     client.on("message", (topic, message) => {
@@ -255,34 +259,46 @@ if(document.getElementById("carIdInput")) document.getElementById("carIdInput").
       } catch (e) {}
     });
 
+    window.onload = () => {
+      if (document.getElementById("carIdInput")) document.getElementById("carIdInput").value = CAR_ID;
+      if (document.getElementById("simNumber")) document.getElementById("simNumber").value = localStorage.getItem("al_sim") || "";
+      if (document.getElementById("sosNumber")) document.getElementById("sosNumber").value = localStorage.getItem("al_sos") || "";
+    };
+
     function sendCmd(cmd) {
-      client.publish(TOPIC_CMD, cmd);
-      if (navigator.vibrate) navigator.vibrate(40);
+      if (client && client.connected) {
+        client.publish(TOPIC_CMD, cmd);
+        if (navigator.vibrate) navigator.vibrate(40);
+      } else {
+        alert("Сервертэй холбогдоогүй байна. Түр хүлээгээд дахин оролдоно уу!");
+      }
     }
 
     function toggleEngine() {
       engineOn = !engineOn;
       sendCmd(engineOn ? "START" : "STOP");
       const lbl = document.getElementById("startLabel");
-      if(lbl) lbl.innerText = engineOn ? "АСААХ" : "УНТРААХ";
-    }function explainDtcWithAI() {
-  const dtc = document.getElementById("dtcText").innerText.trim();
-  if (!dtc || dtc.includes("Алдаагүй") || dtc.includes("OK")) {
-    alert("Одоогоор ямар нэгэн гэмтлийн код илрээгүй байна (Алдаагүй OK).");
-    return;
-  }
-  const promptBox = document.getElementById("aiPrompt");
-  promptBox.value = `Миний машин дээр "${dtc}" гэсэн Check Engine алдааны код гарлаа. Энэ ямар гэмтэл вэ, ямар сэлбэг/мэдрэгчийг шалгах ёстой вэ, цааш явахад аюултай юу? Монголоор товч бөгөөд ойлгомжтой тайлбарлаж өгнө үү.`;
-  promptBox.scrollIntoView({ behavior: "smooth" });
-  askGeminiAI();
-}
+      if (lbl) lbl.innerText = engineOn ? "УНТРААХ" : "АСААХ";
+    }
+
+    function explainDtcWithAI() {
+      const dtc = document.getElementById("dtcText").innerText.trim();
+      if (!dtc || dtc.includes("Алдаагүй") || dtc.includes("OK")) {
+        alert("Одоогоор ямар нэгэн гэмтлийн код илрээгүй байна (Алдаагүй OK).");
+        return;
+      }
+      const promptBox = document.getElementById("aiPrompt");
+      promptBox.value = `Миний машин дээр "${dtc}" гэсэн Check Engine алдааны код гарлаа. Энэ ямар гэмтэл вэ, ямар сэлбэг/мэдрэгчийг шалгах ёстой вэ, цааш явахад аюултай юу? Монголоор товч бөгөөд ойлгомжтой тайлбарлаж өгнө үү.`;
+      promptBox.scrollIntoView({ behavior: "smooth" });
+      askGeminiAI();
+    }
 
     async function askGeminiAI() {
       const key = document.getElementById("geminiKey").value.trim();
       const prompt = document.getElementById("aiPrompt").value.trim();
       const fileInput = document.getElementById("aiImage");
       const out = document.getElementById("aiOutput");
-      if (!key) return alert("Gemini API Key оруулна уу!");
+      if (!key || key === "ТАНЫ_GEMINI_API_KEY") return alert("Gemini API Key оруулна уу!");
       out.style.display = "block";
       out.innerText = "⏳ AI шинжилж байна...";
       try {
@@ -295,34 +311,41 @@ if(document.getElementById("carIdInput")) document.getElementById("carIdInput").
           });
           parts.push({ inline_data: { mime_type: fileInput.files[0].type, data: base64 } });
         }
-        const resp = await fetch(`https://googleapis.com{key}`, {
+        const resp = await fetch("https://googleapis.com" + key, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts }] })
         });
         const data = await resp.json();
         out.innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Хариу ирсэнгүй.";
-      } catch (err) { out.innerText = "Алдаа: " + err.message; }
+      } catch (err) {
+        out.innerText = "Алдаа: " + err.message;
+      }
     }
-function callCar() {
+
+    function callCar() {
       const sim = localStorage.getItem("al_sim") || "95285286";
       window.location.href = "tel:" + sim;
     }
-    function smsCar() {
-const sim = localStorage.getItem("al_sim") || "95285286";
+
+    function smsStart() {
+      const sim = localStorage.getItem("al_sim") || "95285286";
       window.location.href = "sms:" + sim + "?body=ASA";
     }
- function resetOil() {
+
+    function resetOil() {
       sendCmd("RESET_OIL");
       document.getElementById("oilKmText").innerText = "🛢️ ТОС СОЛИХ: 5,000 км үлдлээ";
       alert("Тос солих км тэглэгдлээ!");
     }
+
     function clearDtc() {
       sendCmd("CLEAR_DTC");
-      document.getElementById("dtcText").innerText = "Алдаагүй (OK)";
+      document.getElementById("dtcText").innerText = "✅ Алдаагүй (OK)";
       alert("Check Engine алдааг устгах команд илгээлээ!");
     }
-    function getPhoneGps() {
+
+    function refreshPhoneGPS() {
       if (!navigator.geolocation) return alert("Утасны GPS дэмжихгүй байна.");
       navigator.geolocation.getCurrentPosition((pos) => {
         curLat = pos.coords.latitude.toFixed(5);
@@ -330,24 +353,24 @@ const sim = localStorage.getItem("al_sim") || "95285286";
         document.getElementById("gpsText").innerText = "Утас: " + curLat + ", " + curLon;
       }, () => alert("Утасны Location (GPS) асаана уу!"));
     }
+
     function startNav() {
       const dest = document.getElementById("destInput")?.value.trim();
-      const base = "https://www.google" + ".com/maps/dir/?api=1&destination=";
+      const base = "https://google.com";
       const url = dest ? base + encodeURIComponent(dest) : base + curLat + "," + curLon;
       window.open(url, "_blank");
     }
-    function findNearby(type) {
-      const base = "https://www.google" + ".com/maps/search/";
-      window.open(base + encodeURIComponent(type) + "/@" + curLat + "," + curLon + ",14z", "_blank");
+
+    function findNear(type) {
+      const base = "https://google.com";
+ window.open(base + encodeURIComponent(type) + "/@" + curLat + "," + curLon + ",14z", "_blank");
     }
+
     function sendSosSms() {
       const sos = localStorage.getItem("al_sos") || "";
-      const mapUrl = "https://www.google" + ".com/maps?q=" + curLat + "," + curLon;
+      const mapUrl = "https://google.com" + curLat + "," + curLon;
       const text = "Яаралтай тусламж! Миний байршил: " + mapUrl;
       window.location.href = "sms:" + sos + "?body=" + encodeURIComponent(text);
-    }
-      const sim = localStorage.getItem("al_sim") || "95285286";
-      window.location.href = "sms:" + sim + "?body=ASA";
     }
   </script>
 </body>
