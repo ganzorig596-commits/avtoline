@@ -309,6 +309,43 @@ function callCar() {
       window.location.href = "tel:" + sim;
     }
     function smsCar() {
+const sim = localStorage.getItem("al_sim") || "95285286";
+      window.location.href = "sms:" + sim + "?body=ASA";
+    }
+ function resetOil() {
+      sendCmd("RESET_OIL");
+      document.getElementById("oilKmText").innerText = "🛢️ ТОС СОЛИХ: 5,000 км үлдлээ";
+      alert("Тос солих км тэглэгдлээ!");
+    }
+    function clearDtc() {
+      sendCmd("CLEAR_DTC");
+      document.getElementById("dtcText").innerText = "Алдаагүй (OK)";
+      alert("Check Engine алдааг устгах команд илгээлээ!");
+    }
+    function getPhoneGps() {
+      if (!navigator.geolocation) return alert("Утасны GPS дэмжихгүй байна.");
+      navigator.geolocation.getCurrentPosition((pos) => {
+        curLat = pos.coords.latitude.toFixed(5);
+        curLon = pos.coords.longitude.toFixed(5);
+        document.getElementById("gpsText").innerText = "Утас: " + curLat + ", " + curLon;
+      }, () => alert("Утасны Location (GPS) асаана уу!"));
+    }
+    function startNav() {
+      const dest = document.getElementById("destInput")?.value.trim();
+      const base = "https://www.google" + ".com/maps/dir/?api=1&destination=";
+      const url = dest ? base + encodeURIComponent(dest) : base + curLat + "," + curLon;
+      window.open(url, "_blank");
+    }
+    function findNearby(type) {
+      const base = "https://www.google" + ".com/maps/search/";
+      window.open(base + encodeURIComponent(type) + "/@" + curLat + "," + curLon + ",14z", "_blank");
+    }
+    function sendSosSms() {
+      const sos = localStorage.getItem("al_sos") || "";
+      const mapUrl = "https://www.google" + ".com/maps?q=" + curLat + "," + curLon;
+      const text = "Яаралтай тусламж! Миний байршил: " + mapUrl;
+      window.location.href = "sms:" + sos + "?body=" + encodeURIComponent(text);
+    }
       const sim = localStorage.getItem("al_sim") || "95285286";
       window.location.href = "sms:" + sim + "?body=ASA";
     }
