@@ -369,14 +369,8 @@
       const pathQ = "/maps?q=";
       const text = "Яаралтай тусламж! Миний байршил: https://www.google.com" + pathQ + curLat + "," + curLon;
       window.location.href = "sms:" + sos + "?body=" + encodeURIComponent(text);
-    }
-
-    function sendSosSms() {
-      const sos = localStorage.getItem("al_sos") || "";
-      const mapUrl = "https://google.com" + curLat + "," + curLon;
-      const text = "Яаралтай тусламж! Миний байршил: " + mapUrl;
-      window.location.href = "sms:" + sos + "?body=" + encodeURIComponent(text);
-    }
+   
+      
   </script>
 </body>
 </html>
