@@ -112,15 +112,29 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
     const CAR_ID = localStorage.getItem("al_car_id") || "car01";
     let engineOn = false, vehicleVIN = "Уншиж байна...", curLat = 46.2639, curLon = 102.7750, client = null;
-
-    function initApp() {
+function initApp() {
       client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
       client.on("connect", () => {
-        client.subscribe(`autoline/${CAR_ID}/data`);
+        client.subscribe("autoline/" + CAR_ID + "/data");
         document.getElementById("connDot").style.background = "#22c55e";
         const txt = document.getElementById("connText");
         txt.innerText = "ЦОГЦ СИСТЕМ ХОЛБОГДСОН (" + CAR_ID + ")";
         txt.style.color = "#00ff88";
+      });
+      client.on("message", (topic, message) => {
+        try {
+          const d = JSON.parse(message.toString());
+          if (d.volt !== undefined) document.getElementById("voltVal").innerText = d.volt + " V";
+          if (d.temp !== undefined) document.getElementById("tempVal").innerText = d.temp + " °C";
+          if (d.rpm  !== undefined) document.getElementById("rpmVal").innerText  = d.rpm + " RPM";
+          if (d.fuel !== undefined) document.getElementById("fuelVal").innerText = d.fuel + " %";
+          if (d.speed !== undefined) document.getElementById("speedVal").innerText = d.speed + " км/ц";
+          if (d.oil  !== undefined) document.getElementById("oilKmText").innerText = "🛢️ ТОС СОЛИХ: " + Number(d.oil).toLocaleString() + " км үлдлээ";
+          if (d.engine !== undefined) {
+            engineOn = (d.engine === 1);
+            document.getElementById("startLabel").innerText = engineOn ? "УНТРААХ" : "АСААХ";
+          }
+        } catch (e) {}
       });
     }
 
