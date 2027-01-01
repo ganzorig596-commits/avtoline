@@ -130,7 +130,7 @@ function initApp() {
           if (d.fuel !== undefined) document.getElementById("fuelVal").innerText = d.fuel + " %";
           if (d.speed !== undefined) document.getElementById("speedVal").innerText = d.speed + " км/ц";
           if (d.oil  !== undefined) document.getElementById("oilKmText").innerText = "🛢️ ТОС СОЛИХ: " + Number(d.oil).toLocaleString() + " км үлдлээ";
-          if (d.engine !== undefined) {
+           if (d.engine !== undefined && (!window.lockBtnUntil || Date.now() > window.lockBtnUntil)) {
             engineOn = (d.engine === 1);
             document.getElementById("startLabel").innerText = engineOn ? "УНТРААХ" : "АСААХ";
           }
@@ -146,9 +146,12 @@ function initApp() {
     }
 
    function toggleEngine() {
-      sendCmd(engineOn ? "STOP" : "START");
-      engineOn = !engineOn;
+      window.lockBtnUntil = Date.now() + 7000;
+      const nextState = !engineOn;
+      sendCmd(nextState ? "START" : "STOP");
+      engineOn = nextState;
       document.getElementById("startLabel").innerText = engineOn ? "УНТРААХ" : "АСААХ";
+    }
     }
     function callCar() { window.location.href = "tel:" + (localStorage.getItem("al_sim") || "95285286"); }
     function smsStart() { window.location.href = "sms:" + (localStorage.getItem("al_sim") || "95285286") + "?body=ASA"; }
