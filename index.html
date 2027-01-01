@@ -152,7 +152,7 @@ function initApp() {
       engineOn = nextState;
       document.getElementById("startLabel").innerText = engineOn ? "УНТРААХ" : "АСААХ";
     }
-    }
+
     function callCar() { window.location.href = "tel:" + (localStorage.getItem("al_sim") || "95285286"); }
     function smsStart() { window.location.href = "sms:" + (localStorage.getItem("al_sim") || "95285286") + "?body=ASA"; }
 function resetOil() { sendCmd("RESET_OIL"); document.getElementById("oilKmText").innerText = "🛢️ ТОС СОЛИХ: 5,000 км үлдлээ"; alert("Тос тэглэгдлээ!"); }
