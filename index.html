@@ -1,198 +1,335 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>AUTO LINE • SMART PRO</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b0f17" />
-  <style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0b0f17; color: #f1f5f9; padding: 14px; max-width: 480px; margin: 0 auto; }
-    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    body { background: #121215; color: #fff; padding: 14px; max-width: 440px; margin: auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid #334155; }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
-    .status { font-size: 12px; font-weight: 700; color: #f59e0b; margin-top: 2px; }
-    .status.online { color: #22c55e; }
-    .vin-bar { background: #141b29; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
-    .car-box { background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); border: 1px solid #1e293b; border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 16px; }
-    .car-box img { width: 85%; max-height: 150px; object-fit: contain; }
-    .controls { display: flex; justify-content: space-around; align-items: center; margin-bottom: 18px; }
-    .btn-circle { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: none; color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .circle { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; background: #141b29; border: 2px solid #22c55e; box-shadow: 0 0 15px rgba(34, 197, 94, 0.25); transition: 0.15s; }
-    .circle.start { width: 78px; height: 78px; font-size: 28px; border-color: #f97316; box-shadow: 0 0 20px rgba(249, 115, 22, 0.35); }
-    .btn-circle:active .circle { transform: scale(0.92); }
-    .card { background: #141b29; border: 1px solid #1e293b; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-    .card-title { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
-    .row:last-child { margin-bottom: 0; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .btn { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn:active { opacity: 0.8; }
-    .btn-red { border-color: #ef4444; color: #fca5a5; background: rgba(239,68,68,0.12); }
-    .btn-blue { border-color: #3b82f6; color: #93c5fd; background: rgba(59,130,246,0.15); }
-    .btn-green { border-color: #22c55e; color: #86efac; background: rgba(34,197,94,0.15); }
-    input[type="text"] { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px; margin-bottom: 8px; }
-    .stats { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #94a3b8; padding-top: 6px; }
+    .brand img { width: 110px; height: 110px; border-radius: 14px; object-fit: contain; }
+    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; }
+    .status { font-size: 11px; color: #22c55e; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; }
+    .vin-bar { background: #1e1e24; border: 1px solid #2e2e38; border-radius: 10px; padding: 8px 12px; display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 12px; }
+    .vin-badge { color: #38bdf8; font-weight: 700; }
+    .car-box { text-align: center; margin: 6px 0 14px; }
+    .car-box img { width: 88%; max-height: 145px; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8)); }
+    .actions { display: flex; justify-content: space-around; align-items: center; margin-bottom: 16px; }
+    .btn-wrap { text-align: center; font-size: 11px; font-weight: 700; color: #d4d4d8; }
+    .circle-btn { width: 62px; height: 62px; border-radius: 50%; border: 2px solid #22c55e; background: rgba(34,197,94,0.12); color: #22c55e; font-size: 22px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; cursor: pointer; box-shadow: 0 0 15px rgba(34,197,94,0.3); }
+    .circle-btn:active { transform: scale(0.93); }
+    .start-btn { width: 76px; height: 76px; border-color: #f97316; background: rgba(249,115,22,0.18); color: #f97316; font-size: 28px; box-shadow: 0 0 22px rgba(249,115,22,0.45); }
+    .card { background: #1c1c21; border: 1px solid #2a2a32; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .card-title { font-size: 11px; color: #a1a1aa; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .pill-btn { background: #27272f; border: 1px solid #3f3f46; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
+    .pill-red { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #f87171; }
+    .pill-blue { background: rgba(56,189,248,0.15); border-color: #38bdf8; color: #38bdf8; }
+    .pill-green { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #4ade80; }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .sub-val { font-size: 11px; color: #a1a1aa; margin-top: 2px; }
+    .toggle { width: 42px; height: 22px; accent-color: #22c55e; cursor: pointer; }
+    input[type=range] { width: 100%; accent-color: #22c55e; margin-top: 6px; }
+    input[type=text] { width: 100%; background: #27272f; border: 1px solid #3f3f46; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; }
+    .map-box { background: #23272e; border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="brand">
-      <img src="logo.jpg" alt="Logo" onerror="this.style.display='none'" />
+      <img src="logo.jpg" onerror="this.src='logo.png'" alt="AUTO LINE">
       <div>
         <h1>AUTO LINE • SMART PRO</h1>
-        <div id="connStatus" class="status">• ХОЛБОГДОЖ БАЙНА...</div>
+        <div class="status"><span class="dot" id="connDot"></span><span id="connText">ХОЛБОГДОЖ БАЙНА...</span></div>
       </div>
     </div>
+    <svg width="64" height="36" viewBox="0 0 36 18" style="border-radius:4px; border:1px solid #2e2e38;"><rect width="36" height="18" fill="#DA2032"/><rect x="12" width="12" height="18" fill="#0066B3"/><circle cx="6" cy="9" r="2.2" fill="#FFD900"/><polygon points="6,3.5 4.8,5.8 7.2,5.8" fill="#FFD900"/></svg>
   </div>
 
   <div class="vin-bar">
-    <span>🛡️ AUTO-VIN</span>
+    <span class="vin-badge">🛡️ AUTO-VIN</span>
     <span id="vinText">VIN: Уншиж байна...</span>
   </div>
 
   <div class="car-box">
-    <img src="car.png" alt="Car" onerror="this.style.display='none'" />
+    <img id="carImg" src="car.png" alt="Vehicle">
   </div>
 
-  <div class="controls">
-    <button class="btn-circle" onclick="sendCmd('LOCK')">
-      <div class="circle">🔒</div>
-      <span>ТҮГЖИХ</span>
-    </button>
-    <button class="btn-circle" onclick="toggleEngine()">
-      <div class="circle start">⏻</div>
-      <span id="engineLabel">АСААХ</span>
-    </button>
-    <button class="btn-circle" onclick="sendCmd('UNLOCK')">
-      <div class="circle">🔓</div>
-      <span>НЭЭХ</span>
-    </button>
+  <div class="actions">
+    <div class="btn-wrap">
+      <button class="circle-btn" onclick="sendCmd('LOCK')">🔒</button>
+      ТҮГЖИХ
+    </div>
+    <div class="btn-wrap">
+      <button class="circle-btn start-btn" id="startBtn" onclick="toggleEngine()">⏻</button>
+      <span id="startLabel">АСААХ</span>
+    </div>
+    <div class="btn-wrap">
+      <button class="circle-btn" onclick="sendCmd('UNLOCK')">🔓</button>
+      НЭЭХ
+    </div>
   </div>
 
   <div class="card">
-    <div class="card-title">Тос масло ба шингэний хяналт</div>
-    <div class="row">
-      <span id="oilKmText">🛢️ ТОС СОЛИХ: 5,000 км үлдлээ</span>
-      <button class="btn btn-blue" style="width:auto;padding:6px 10px;" onclick="resetOil()">ТОС ТЭГЛЭХ</button>
+    <div class="card-title">ТОС МАСЛО БА ШИНГЭНИЙ ХЯНАЛТ</div>
+    <div class="row" style="margin-bottom:8px;">
+      <span style="font-size:12px; font-weight:700;" id="oilKmText">🛢️ ТОС СОЛИХ: 5,000 км үлдлээ</span>
+      <button class="pill-btn pill-blue" onclick="resetOil()">🔄 ТОС ТЭГЛЭХ</button>
     </div>
-    <div class="row" style="font-size:12px;color:#4ade80;">
-      <span>✅ МОТОРЫН ТОС: ХЭВИЙН</span>
-      <span>✅ ХӨРГӨЛТИЙН УС: ХЭВИЙН</span>
+    <div class="row" style="font-size:11px;">
+      <span style="color:#4ade80;">✅ МОТОРЫН ТОС: ХЭВИЙН</span>
+      <span style="color:#4ade80;">✅ ХӨРГӨЛТИЙН УС: ХЭВИЙН</span>
     </div>
   </div>
 
   <div class="grid-2">
     <div class="card" style="margin:0;">
-      <div class="card-title">Check Engine</div>
-      <div id="dtcText" style="font-size:12px;color:#4ade80;margin-bottom:8px;">✅ Алдаагүй (OK)</div>
-      <button class="btn btn-red" style="margin-bottom:6px;" onclick="clearDtc()">АЛДАА УСТГАХ</button>
-      <button class="btn btn-blue" onclick="alert('Систем хэвийн ажиллаж байна.')">AI ТАЙЛБАР</button>
+      <div class="card-title">CHECK ENGINE</div>
+      <div style="font-size:12px; font-weight:700; color:#4ade80; margin-bottom:8px;" id="dtcText">✅ Алдаагүй (OK)</div>
+      <button class="pill-btn pill-red" style="width:100%;" onclick="clearDtc()">🗑️ АЛДАА УСТГАХ</button>
+      <button class="pill-btn pill-blue" style="width:100%; margin-top:6px;" onclick="explainDtcWithAI()">🔍 AI ТАЙЛБАР</button>
     </div>
     <div class="card" style="margin:0;">
-      <div class="card-title">Автомат горим</div>
-      <div class="row">
-        <span style="font-size:12px;">❄️ ӨВЛИЙН (-20°C)</span>
-        <input type="checkbox" onchange="sendCmd(this.checked ? 'AUTO_ON' : 'AUTO_OFF')" />
+      <div class="row" style="margin-bottom:10px;">
+        <span style="font-size:11px;">❄️ ӨВЛИЙН (-20°C)</span>
+        <input type="checkbox" class="toggle" onchange="sendCmd(this.checked ? 'AUTO_ON' : 'AUTO_OFF')">
       </div>
       <div class="row">
-        <span style="font-size:12px;">🚨 ХУЛГАЙН ТҮГЖЭЭ</span>
-        <input type="checkbox" onchange="sendCmd(this.checked ? 'HIJACK_ON' : 'HIJACK_OFF')" />
+        <span style="font-size:11px;">🚨 ХУЛГАЙН ТҮГЖЭЭ</span>
+        <input type="checkbox" class="toggle" onchange="sendCmd(this.checked ? 'HIJACK_ON' : 'HIJACK_OFF')">
       </div>
     </div>
   </div>
 
   <div class="grid-2">
     <div class="card" style="margin:0;">
-      <div class="card-title">Интернэтгүй (GSM)</div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-green" onclick="callCar()">📞 ЗАЛГАХ</button>
-        <button class="btn btn-blue" onclick="smsCar()">✉️ SMS</button>
+      <div class="card-title">ИНТЕРНЭТГҮЙ (GSM)</div>
+      <div class="row">
+        <button class="pill-btn pill-green" style="flex:1;" onclick="callCar()">📞 ЗАЛГАХ</button>
+        <button class="pill-btn pill-blue" style="flex:1;" onclick="smsStart()">✉️ SMS</button>
       </div>
     </div>
     <div class="card" style="margin:0;">
-      <div class="card-title">Халаах: <span id="timeVal">15</span> мин</div>
-      <input type="range" min="5" max="30" step="5" value="15" style="width:100%;" oninput="document.getElementById('timeVal').innerText=this.value" onchange="sendCmd('TIME:'+this.value)" />
+      <div class="card-title">ХАЛААХ: <span id="minVal">15</span> МИН</div>
+      <input type="range" min="5" max="30" value="15" oninput="document.getElementById('minVal').innerText=this.value" onchange="sendCmd('TIME:' + this.value)">
     </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin:0;"><div class="card-title">⚡ АККУМУЛЯТОР</div><div class="stat-val" id="voltVal">12.6 V</div></div>
+    <div class="card" style="margin:0;"><div class="card-title">🌡️ МОТОР ХАЛУУН</div><div class="stat-val" id="tempVal">85 °C</div></div>
+    <div class="card" style="margin:0;"><div class="card-title">🔋 HYBRID БАТЕРЕЙ</div><div class="stat-val" id="hybVal">78 %</div></div>
+    <div class="card" style="margin:0;"><div class="card-title">⚙️ ЭРГЭЛТ (RPM)</div><div class="stat-val" id="rpmVal">800 RPM</div></div>
+    <div class="card" style="margin:0;">
+      <div class="card-title">⛽ ТҮЛШ (%)</div>
+      <div class="stat-val" id="fuelVal">75 %</div>
+      <div class="sub-val" id="rangeVal">~465 км явна</div>
+    </div>
+    <div class="card" style="margin:0;"><div class="card-title">🚀 ХУРД (КМ/Ц)</div><div class="stat-val" id="speedVal">0 км/ц</div></div>
   </div>
 
   <div class="card">
-    <div class="card-title">GPS Байршил ба Зам заагч</div>
-    <div class="row">
-      <span id="gpsText" style="font-size:12px;">Улаанбаатар (47.9188, 106.9176)</span>
-      <button class="btn btn-blue" style="width:auto;padding:6px 10px;" onclick="getPhoneGps()">📍 УТАСНЫ GPS</button>
+    <div class="card-title">⛽ ШАТАХУУН ЗАРЦУУЛАЛТ (БОДИТ / НОРМ)</div>
+    <div class="row" style="margin-bottom:6px;">
+      <span class="stat-val" id="realFuel">13.2 л/100км</span>
+      <span style="font-size:11px; color:#38bdf8; font-weight:700;" id="normFuel">Норм: 12.0-15.5 л</span>
     </div>
-    <input type="text" id="destInput" placeholder="Очих газар бичих (жнь: Хархорин)..." />
-    <div style="display:flex;gap:6px;margin-bottom:6px;">
-      <button class="btn btn-green" onclick="startNav()">🧭 ЗАМ ЗААХ</button>
-      <button class="btn" onclick="findNearby('gas station')">⛽ ОЙРХОН ШТС</button>
-    </div>
-    <button class="btn btn-red" onclick="sendSosSms()">🆘 БАЙРШИЛ SMS ИЛГЭЭХ</button>
+    <div style="font-size:11px; color:#4ade80;" id="fuelReason">✅ Хэвийн: Бүх мэдрэгч стандартын дагуу ажиллаж байна</div>
   </div>
 
-  <div class="stats">
-    <span id="voltText">🔋 12.6 V</span>
-    <span id="tempText">🌡️ 85 °C</span>
+  <div class="card">
+    <div class="card-title">🧭 ХӨДӨӨ ОРОН НУТГИЙН ЗАМЫН ХӨТӨЧ (GPS)</div>
+    <div class="map-box">
+      <span style="font-size:11px;" id="gpsText">Улаанбаатар (47.9184, 106.9177)</span>
+      <button class="pill-btn pill-blue" onclick="refreshPhoneGPS()">📍 УТАСНЫ GPS</button>
+    </div>
+    <div class="row" style="margin-bottom:8px;">
+      <input type="text" id="destInput" placeholder="Очих газар (Жишээ: Арвайхээр, Хархорин)...">
+      <button class="pill-btn pill-green" style="white-space:nowrap;" onclick="startNav()">🧭 ЗАМ ЗААХ</button>
+    </div>
+    <div class="row">
+      <button class="pill-btn" style="flex:1;" onclick="findNear('gas+station')">⛽ ОЙРХОН ШТС</button>
+      <button class="pill-btn" style="flex:1;" onclick="findNear('car+repair')">🔧 ОЙРХОН ЗАСВАР</button>
+      <button class="pill-btn pill-red" style="flex:1;" onclick="sendSosSms()">🆘 БАЙРШИЛ SMS</button>
+    </div>
+  </div>
+
+  <div class="card" style="background:#1c1e24; border:1px solid #2e323d; border-radius:14px; padding:14px; margin-top:12px;">
+<div class="card" style="background:#1c1e24; border:1px solid #2e323d; border-radius:14px; padding:14px; margin-top:12px;">
+    <div style="font-size:12px; font-weight:700; color:#8c92a4; margin-bottom:6px;">🤖 AUTO LINE AI ТУСЛАХ (ЗУРАГ + СЭЛБЭГ)</div>
+    <div style="font-size:11px; color:#6b7280; margin-bottom:10px;">Сэлбэгийн зураг оруулах эсвэл гэмтлийн талаар асууна уу.</div>
+    <textarea id="aiPrompt" rows="2" placeholder="Асуултаа энд бичнэ үү..." style="width:100%; background:#121318; border:1px solid #2c303c; color:#fff; padding:10px; border-radius:8px; margin-bottom:8px;"></textarea>
+    <input type="file" id="aiImage" accept="image/*" style="margin-bottom:10px; color:#ccc; font-size:12px;" />
+    <button onclick="askGeminiAI()" style="width:100%; background:#2979ff; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:700; cursor:pointer;">AI ТУСЛАХААС АСУУХ ↗</button>
+    <div id="aiOutput" style="background:#121318; padding:10px; border-radius:8px; font-size:13px; margin-top:8px; display:none; white-space:pre-wrap;"></div>
+  </div>
+
+  <div class="card" style="background:#1c1e24; border:1px solid #2e323d; border-radius:14px; padding:14px; margin-top:12px;">
+    <div style="font-size:12px; font-weight:700; color:#8c92a4; margin-bottom:10px;">⚙️ СИСТЕМИЙН ТОХИРГОО (НЭГ УДАА БӨГЛӨНӨ)</div>
+
+    <label style="display:block; font-size:11px; color:#9ca3af; margin-bottom:4px;">1. Машины ID код (Суурилуулагчийн өгсөн код):</label>
+    <input type="text" id="carIdInput" placeholder="Жнь: car01" onchange="changeCarId()" style="width:100%; background:#121318; border:1px solid #2c303c; color:#00e676; font-weight:700; padding:10px; border-radius:8px; margin-bottom:10px;" />
+
+    <label style="display:block; font-size:11px; color:#9ca3af; margin-bottom:4px;">2. Машины SIM дугаар (Интернэтгүй үед залгах/SMS):</label>
+    <input type="tel" id="simNumber" placeholder="Жнь: 8811XXXX" onchange="saveSettings()" style="width:100%; background:#121318; border:1px solid #2c303c; color:#fff; padding:10px; border-radius:8px; margin-bottom:10px;" />
+
+    <label style="display:block; font-size:11px; color:#9ca3af; margin-bottom:4px;">3. Яаралтай тусламж (SOS) авах утасны дугаар:</label>
+    <input type="tel" id="sosNumber" placeholder="Гэр бүлийн дугаар эсвэл 105" onchange="saveSettings()" style="width:100%; background:#121318; border:1px solid #2c303c; color:#fff; padding:10px; border-radius:8px; margin-bottom:10px;" />
+
+    <input type="hidden" id="geminiKey" value="ТАНЫ_GEMINI_API_KEY" />
   </div>
 
   <script>
-    const TOPIC_CMD = "autoline/car01/cmd";
-    const TOPIC_DATA = "autoline/car01/data";
-    let client = null;
-    let engineOn = false;
-    let curLat = "47.9188";
-    let curLon = "106.9176";
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-    function initApp() {
-      const host = "wss://" + "broker.emqx.io" + ":8084/mqtt";
-      client = mqtt.connect(host, {
-        clientId: "AutoLine_App_" + Math.random().toString(16).slice(2, 10),
-        clean: true,
-        reconnectPeriod: 3000
-      });
+    const CAR_ID = localStorage.getItem("al_car_id") || "car01";
+    const TOPIC_CMD = `autoline/${CAR_ID}/cmd`;
+    const TOPIC_DATA = `autoline/${CAR_ID}/data`;
 
-      client.on("connect", () => {
-        const st = document.getElementById("connStatus");
-        st.innerText = "• ЦОГЦ СИСТЕМ ХОЛБОГДСОН";
-        st.classList.add("online");
-        client.subscribe(TOPIC_DATA);
-      });
-
-      client.on("close", () => {
-        const st = document.getElementById("connStatus");
-        st.innerText = "• ДАХИН ХОЛБОГДОЖ БАЙНА...";
-        st.classList.remove("online");
-      });
-    }
-
-    const mqttScript = document.createElement("script");
-    mqttScript.src = "https://" + "unpkg.com" + "/mqtt/dist/mqtt.min.js";
-    mqttScript.onload = initApp;
-    document.head.appendChild(mqttScript);
-
-    function sendCmd(cmd) {
-      if (client && client.connected) {
-        client.publish(TOPIC_CMD, cmd);
-        if (navigator.vibrate) navigator.vibrate(40);
-      } else {
-        alert("Сервертэй холбогдоогүй байна. Түр хүлээгээд дахин оролдоно уу!");
+    function changeCarId() {
+      const val = document.getElementById("carIdInput").value.trim();
+      if (val) {
+        localStorage.setItem("al_car_id", val);
+        alert("Машины ID хадгалагдлаа: " + val + ". Апп шинэчлэгдэж байна...");
+        location.reload();
       }
     }
+
+    function saveSettings() {
+      const sim = document.getElementById("simNumber")?.value.trim() || "";
+      const sos = document.getElementById("sosNumber")?.value.trim() || "";
+      localStorage.setItem("al_sim", sim);
+      localStorage.setItem("al_sos", sos);
+    }
+
+    const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
+    let engineOn = false;
+    let vehicleVIN = "Уншиж байна...";
+    let curLat = 47.9184;
+    let curLon = 106.9177;
+
+    client.on("connect", () => {
+      client.subscribe(TOPIC_DATA);
+      const dot = document.getElementById("connDot");
+      const txt = document.getElementById("connText");
+      if (dot) dot.style.background = "#22c55e";
+      if (txt) {
+        txt.innerText = "ЦОГЦ СИСТЕМ ХОЛБОГДСОН (" + CAR_ID + ")";
+        txt.style.color = "#00ff88";
+      }
+    });
+
+    client.on("error", (err) => {
+      const txt = document.getElementById("connText");
+      if (txt) txt.innerText = "СЕРВЕР АЛДАА: " + err.message;
+    });
+
+    client.on("offline", () => {
+      const dot = document.getElementById("connDot");
+      const txt = document.getElementById("connText");
+      if (dot) dot.style.background = "#ef4444";
+      if (txt) txt.innerText = "ХОЛБОЛТ ТАСАРСАН...";
+    });
+
+    client.on("message", (topic, message) => {
+      try {
+        const d = JSON.parse(message.toString());
+        if (d.vin) { vehicleVIN = d.vin; document.getElementById("vinText").innerText = "VIN: " + d.vin; }
+        if (d.volt) document.getElementById("voltVal").innerText = d.volt + " V";
+        if (d.temp) document.getElementById("tempVal").innerText = d.temp + " °C";
+        if (d.rpm) document.getElementById("rpmVal").innerText = d.rpm + " RPM";
+        if (d.fuel !== undefined) document.getElementById("fuelVal").innerText = d.fuel + " %";
+        if (d.speed !== undefined) document.getElementById("speedVal").innerText = d.speed + " км/ц";
+        if (d.hyb !== undefined) document.getElementById("hybVal").innerText = d.hyb + " %";
+        if (d.dtc) document.getElementById("dtcText").innerText = d.dtc;
+        if (d.oilKm) document.getElementById("oilKmText").innerText = "🛢️ " + d.oilKm;
+        if (d.lat && d.lon) {
+          curLat = d.lat; curLon = d.lon;
+          document.getElementById("gpsText").innerText = d.lat + ", " + d.lon;
+        }
+      } catch (e) {}
+    });
+
+    window.onload = () => {
+      if (document.getElementById("carIdInput")) document.getElementById("carIdInput").value = CAR_ID;
+      if (document.getElementById("simNumber")) document.getElementById("simNumber").value = localStorage.getItem("al_sim") || "";
+      if (document.getElementById("sosNumber")) document.getElementById("sosNumber").value = localStorage.getItem("al_sos") || "";
+    };
+
+   function sendCmd(cmd) {
+    if (client && client.connected) {
+      client.publish("autoline/car01/cmd", cmd);
+      if (navigator.vibrate) navigator.vibrate(40);
+    } else {
+      alert("Сервертэй холбогдоогүй байна. Түр хүлээгээд дахин оролдоно уу!");
+    }
+  }
 
     function toggleEngine() {
       engineOn = !engineOn;
       sendCmd(engineOn ? "START" : "STOP");
-      document.getElementById("engineLabel").innerText = engineOn ? "УНТРААХ" : "АСААХ";
+      const lbl = document.getElementById("startLabel");
+      if (lbl) lbl.innerText = engineOn ? "УНТРААХ" : "АСААХ";
+    }
+
+    function explainDtcWithAI() {
+      const dtc = document.getElementById("dtcText").innerText.trim();
+      if (!dtc || dtc.includes("Алдаагүй") || dtc.includes("OK")) {
+        alert("Одоогоор ямар нэгэн гэмтлийн код илрээгүй байна (Алдаагүй OK).");
+        return;
+      }
+      const promptBox = document.getElementById("aiPrompt");
+      promptBox.value = `Миний машин дээр "${dtc}" гэсэн Check Engine алдааны код гарлаа. Энэ ямар гэмтэл вэ, ямар сэлбэг/мэдрэгчийг шалгах ёстой вэ, цааш явахад аюултай юу? Монголоор товч бөгөөд ойлгомжтой тайлбарлаж өгнө үү.`;
+      promptBox.scrollIntoView({ behavior: "smooth" });
+      askGeminiAI();
+    }
+
+    async function askGeminiAI() {
+      const key = document.getElementById("geminiKey").value.trim();
+      const prompt = document.getElementById("aiPrompt").value.trim();
+      const fileInput = document.getElementById("aiImage");
+      const out = document.getElementById("aiOutput");
+      if (!key || key === "ТАНЫ_GEMINI_API_KEY") return alert("Gemini API Key оруулна уу!");
+      out.style.display = "block";
+      out.innerText = "⏳ AI шинжилж байна...";
+      try {
+        const parts = [{ text: `Авто сэлбэг, засварын мэргэжилтэн. VIN: ${vehicleVIN}. Асуулт: ${prompt || "Энэ зургийг тайлбарла."}` }];
+        if (fileInput.files.length > 0) {
+          const base64 = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result.split(",")[1]);
+            r.readAsDataURL(fileInput.files[0]);
+          });
+          parts.push({ inline_data: { mime_type: fileInput.files[0].type, data: base64 } });
+        }
+        const resp = await fetch("https://googleapis.com" + key, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const data = await resp.json();
+        out.innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Хариу ирсэнгүй.";
+      } catch (err) {
+        out.innerText = "Алдаа: " + err.message;
+      }
     }
 
     function callCar() {
-      window.location.href = "tel:95285286";
+      const sim = localStorage.getItem("al_sim") || "95285286";
+      window.location.href = "tel:" + sim;
     }
 
-    function smsCar() {
-      window.location.href = "sms:95285286?body=ASA";
+    function smsStart() {
+      const sim = localStorage.getItem("al_sim") || "95285286";
+      window.location.href = "sms:" + sim + "?body=ASA";
     }
 
     function resetOil() {
@@ -207,29 +344,33 @@
       alert("Check Engine алдааг устгах команд илгээлээ!");
     }
 
-    function getPhoneGps() {
+    function refreshPhoneGPS() {
       if (!navigator.geolocation) return alert("Утасны GPS дэмжихгүй байна.");
       navigator.geolocation.getCurrentPosition((pos) => {
         curLat = pos.coords.latitude.toFixed(5);
         curLon = pos.coords.longitude.toFixed(5);
         document.getElementById("gpsText").innerText = "Утас: " + curLat + ", " + curLon;
-}, () => alert("Утасны Location (GPS) асаана уу!"));
-}
-function startNav() {
-const dest = document.getElementById("destInput").value.trim();
-const base = "https://www.google" + ".com/maps/";
-const url = dest ? base + "dir/?api=1&destination=" + encodeURIComponent(dest) : base + "?q=" + curLat + "," + curLon;
-window.open(url, "_blank");
-}
-function findNearby(type) {
-const base = "https://www.google" + ".com/maps/search/";
-window.open(base + encodeURIComponent(type) + "/@" + curLat + "," + curLon + ",14z", "_blank");
-}
-function sendSosSms() {
-const mapUrl = "https://www.google" + ".com/maps?q=" + curLat + "," + curLon;
-const text = "Яаралтай тусламж! Миний байршил: " + mapUrl;
-window.location.href = "sms:?body=" + encodeURIComponent(text);
-}
- </script>
+      }, () => alert("Утасны Location (GPS) асаана уу!"));
+    }
+
+   function startNav() {
+      const dest = document.getElementById("destInput")?.value.trim();
+      const pathDir = "/maps/dir/?api=1&destination=";
+      const pathQ = "/maps?q=";
+      const url = dest ? "https://www.google.com" + pathDir + encodeURIComponent(dest) : "https://www.google.com" + pathQ + curLat + "," + curLon;
+      window.open(url, "_blank");
+    }
+    function findNearby(type) {
+      const pathSearch = "/maps/search/";
+      window.open("https://www.google.com" + pathSearch + encodeURIComponent(type) + "/@" + curLat + "," + curLon + ",14z", "_blank");
+    }
+    function sendSosSms() {
+      const sos = localStorage.getItem("al_sos") || "";
+      const pathQ = "/maps?q=";
+      const text = "Яаралтай тусламж! Миний байршил: https://www.google.com" + pathQ + curLat + "," + curLon;
+      window.location.href = "sms:" + sos + "?body=" + encodeURIComponent(text);
+   
+      
+  </script>
 </body>
 </html>
