@@ -6,7 +6,6 @@
   <title>AUTO LINE • SMART PRO</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b0f17" />
-  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0b0f17; color: #f1f5f9; padding: 14px; max-width: 480px; margin: 0 auto; }
@@ -141,28 +140,37 @@
   <script>
     const TOPIC_CMD = "autoline/car01/cmd";
     const TOPIC_DATA = "autoline/car01/data";
+    let client = null;
     let engineOn = false;
     let curLat = "47.9188";
     let curLon = "106.9176";
 
-    const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
-      clientId: "AutoLine_App_" + Math.random().toString(16).slice(2, 10),
-      clean: true,
-      reconnectPeriod: 3000
-    });
+    function initApp() {
+      const host = "wss://" + "broker.emqx.io" + ":8084/mqtt";
+      client = mqtt.connect(host, {
+        clientId: "AutoLine_App_" + Math.random().toString(16).slice(2, 10),
+        clean: true,
+        reconnectPeriod: 3000
+      });
 
-    client.on("connect", () => {
-      const st = document.getElementById("connStatus");
-      st.innerText = "• ЦОГЦ СИСТЕМ ХОЛБОГДСОН";
-      st.classList.add("online");
-      client.subscribe(TOPIC_DATA);
-    });
+      client.on("connect", () => {
+        const st = document.getElementById("connStatus");
+        st.innerText = "• ЦОГЦ СИСТЕМ ХОЛБОГДСОН";
+        st.classList.add("online");
+        client.subscribe(TOPIC_DATA);
+      });
 
-    client.on("close", () => {
-      const st = document.getElementById("connStatus");
-      st.innerText = "• ДАХИН ХОЛБОГДОЖ БАЙНА...";
-      st.classList.remove("online");
-    });
+      client.on("close", () => {
+        const st = document.getElementById("connStatus");
+        st.innerText = "• ДАХИН ХОЛБОГДОЖ БАЙНА...";
+        st.classList.remove("online");
+      });
+    }
+
+    const mqttScript = document.createElement("script");
+    mqttScript.src = "https://" + "unpkg.com" + "/mqtt/dist/mqtt.min.js";
+    mqttScript.onload = initApp;
+    document.head.appendChild(mqttScript);
 
     function sendCmd(cmd) {
       if (client && client.connected) {
@@ -205,16 +213,12 @@
         curLat = pos.coords.latitude.toFixed(5);
         curLon = pos.coords.longitude.toFixed(5);
         document.getElementById("gpsText").innerText = "Утас: " + curLat + ", " + curLon;
-      }, () => alert("Утасны Location (GPS) асаана уу!"));
-    }
-
-    function startNav() {
-      const dest = document.getElementById("destInput").value.trim();
-      const base = "https://www.google" + ".com/maps/";
-      const url = dest
-Кодыг анхааралтай ашиглана уу.
-? base + "dir/?api=1&destination=" + encodeURIComponent(dest)
-: base + "?q=" + curLat + "," + curLon;
+}, () => alert("Утасны Location (GPS) асаана уу!"));
+}
+function startNav() {
+const dest = document.getElementById("destInput").value.trim();
+const base = "https://www.google" + ".com/maps/";
+const url = dest ? base + "dir/?api=1&destination=" + encodeURIComponent(dest) : base + "?q=" + curLat + "," + curLon;
 window.open(url, "_blank");
 }
 function findNearby(type) {
@@ -226,4 +230,6 @@ const mapUrl = "https://www.google" + ".com/maps?q=" + curLat + "," + curLon;
 const text = "Яаралтай тусламж! Миний байршил: " + mapUrl;
 window.location.href = "sms:?body=" + encodeURIComponent(text);
 }
-
+ </script>
+</body>
+</html>
