@@ -145,9 +145,9 @@ function initApp() {
       } else alert("Сервертэй холбогдоогүй байна!");
     }
 
-    function toggleEngine() {
-      engineOn = !engineOn;
+   function toggleEngine() {
       sendCmd(engineOn ? "STOP" : "START");
+      engineOn = !engineOn;
       document.getElementById("startLabel").innerText = engineOn ? "УНТРААХ" : "АСААХ";
     }
     function callCar() { window.location.href = "tel:" + (localStorage.getItem("al_sim") || "95285286"); }
